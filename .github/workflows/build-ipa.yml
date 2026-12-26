@@ -1,0 +1,63 @@
+name: Build Unsigned iOS IPA v9.4
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Convert Green-Screen RawVideos to iOS HEVC with Alpha (.mov)
+        run: |
+          mkdir -p Sources/Resources/Videos
+          shopt -s nullglob
+          RAW_FILES=(RawVideos/*.mp4)
+          if [ ${#RAW_FILES[@]} -gt 0 ]; then
+            brew install ffmpeg || true
+            for f in "${RAW_FILES[@]}"; do
+              base=$(basename "$f" .mp4)
+              echo "Chroma-keying & encoding $f -> Sources/Resources/Videos/${base}.mov"
+              ffmpeg -y -i "$f" \
+                -vf "colorkey=0x00FF00:0.28:0.12,despill=green,format=yuva420p" \
+                -c:v hevc_videotoolbox -alpha_quality 0.85 -vtag hvc1 -an \
+                "Sources/Resources/Videos/${base}.mov"
+            done
+          else
+            echo "No RawVideos/*.mp4 found; skipping video transcoding (app will use high-res PNGs)."
+          fi
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Build Unsigned App
+        run: |
+          xcodebuild \
+            -project BlindBoxLife.xcodeproj \
+            -scheme BlindBoxLife \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/BlindBoxLife.app Payload/
+          zip -r BlindBoxLife-iOS-v9.4.ipa Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BlindBoxLife-iOS-v9.4-IPA
+          path: BlindBoxLife-iOS-v9.4.ipa
