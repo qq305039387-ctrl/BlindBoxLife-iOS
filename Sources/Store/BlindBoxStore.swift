@@ -34,10 +34,10 @@ final class BlindBoxStore: ObservableObject {
     private let coinsKey = "blindbox_coins_v8"
     private let streakKey = "blindbox_streak_v8"
     private let pityKey = "blindbox_pity_v8"
-    private let themeKey = "blindbox_theme_v13_1"
+    private let themeKey = "blindbox_theme_v14"
     private let selectedSkinKey = "blindbox_selected_skin_v8"
     private let purchasedSkinsKey = "blindbox_purchased_skins_v8"
-    private let companionKey = "blindbox_companion_v8"
+    private let companionKey = "blindbox_companion_v14"
     private let accessoriesKey = "blindbox_accessories_v8"
     private let recentDrawnKey = "blindbox_recent_drawn_v8"
     private let blessingKey = "blindbox_blessing_v8"
@@ -275,9 +275,10 @@ final class BlindBoxStore: ObservableObject {
     // v13.1 任务解锁 + PRO 会员商业化权益体系
     @Published var isProMember: Bool = false
     @Published var unlockedCharacters: Set<String> = [
-        CompanionCharacter.caishen.rawValue,
+        CompanionCharacter.mibao.rawValue,
+        CompanionCharacter.orangeCat.rawValue,
         CompanionCharacter.wangcai.rawValue,
-        CompanionCharacter.mibao.rawValue
+        CompanionCharacter.caishen.rawValue
     ]
     private let proMemberKey = "blindbox_pro_member_v13_1"
     private let unlockedCharsKey = "blindbox_unlocked_chars_v13_1"
@@ -291,7 +292,7 @@ final class BlindBoxStore: ObservableObject {
         if isProMember { return true }
         if unlockedCharacters.contains(char.rawValue) { return true }
         switch char {
-        case .caishen, .wangcai, .mibao: return true
+        case .mibao, .orangeCat, .wangcai, .caishen: return true
         case .fortuna: return completedCount >= 2
         case .xiaoju:  return records.contains { $0.status == .completed && $0.item.category == .pet }
         case .yuelao:  return records.contains { $0.status == .completed && $0.isCoop }
@@ -302,7 +303,7 @@ final class BlindBoxStore: ObservableObject {
 
     func characterUnlockRequirement(_ char: CompanionCharacter) -> String {
         switch char {
-        case .caishen, .wangcai, .mibao: return "默认免费"
+        case .mibao, .orangeCat, .wangcai, .caishen: return "默认免费"
         case .fortuna: return "完成 2 次契约 或 80币/PRO解锁"
         case .xiaoju:  return "完成 1 次萌宠盲盒 或 80币/PRO解锁"
         case .yuelao:  return "完成 1 次同频契约 或 100币/PRO解锁"
@@ -664,6 +665,7 @@ final class BlindBoxStore: ObservableObject {
             unlockedCharacters.insert(CompanionCharacter.caishen.rawValue)
             unlockedCharacters.insert(CompanionCharacter.wangcai.rawValue)
             unlockedCharacters.insert(CompanionCharacter.mibao.rawValue)
+            unlockedCharacters.insert(CompanionCharacter.orangeCat.rawValue)
         }
         if UserDefaults.standard.object(forKey: coinsKey) != nil { coins = UserDefaults.standard.integer(forKey: coinsKey) }
         streakCount = UserDefaults.standard.integer(forKey: streakKey)

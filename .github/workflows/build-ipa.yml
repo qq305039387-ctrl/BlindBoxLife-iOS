@@ -1,4 +1,4 @@
-name: Build Unsigned iOS IPA v13.1
+name: Build Unsigned iOS IPA v14.0
 
 on:
   push:
@@ -54,10 +54,10 @@ jobs:
         run: |
           mkdir -p Payload
           cp -r build/Build/Products/Release-iphoneos/BlindBoxLife.app Payload/
-          zip -r BlindBoxLife-iOS-v13.1.ipa Payload
+          zip -r BlindBoxLife-iOS-v14.0.ipa Payload
 
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BlindBoxLife-iOS-v13.1-IPA
-          path: BlindBoxLife-iOS-v13.1.ipa
+          name: BlindBoxLife-iOS-v14.0-IPA
+          path: BlindBoxLife-iOS-v14.0.ipa

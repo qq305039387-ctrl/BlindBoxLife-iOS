@@ -78,7 +78,7 @@ struct ProUnlockSheet: View {
                                     .foregroundStyle(theme.cinnabar)
                             }
 
-                            ForEach(CompanionCharacter.allCases.filter { $0 != .caishen && $0 != .wangcai && $0 != .mibao }) { char in
+                            ForEach(CompanionCharacter.allCases.filter { $0 != .caishen && $0 != .wangcai && $0 != .mibao && $0 != .orangeCat }) { char in
                                 let unlocked = store.isCharacterUnlocked(char)
                                 HStack(spacing: 12) {
                                     Image(char.assetImageName)

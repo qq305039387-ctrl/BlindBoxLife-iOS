@@ -238,60 +238,68 @@ struct HomeBoxView: View {
     }
 
     private var categoryPickerBar: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        let orderedCats: [BoxCategory] = [.eat, .pet, .play, .learn, .doTask]
+        return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(BoxCategory.allCases) { cat in
-                    let isSel = selectedCategory == cat && !isLBSMode
-                    Button {
-                        withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
-                            selectedCategory = cat
-                            isLBSMode = false
-                            cachedLBSItems = []
-                            refreshTray()
-                        }
-                        Haptics.selection()
-                    } label: {
-                        HStack(spacing: 5) {
-                            Image(systemName: cat.icon)
+                // 1. 觅食
+                categoryPillButton(.eat)
+
+                // 2. 周边 3km 真店（紧跟觅食，1:1 还原设计图位置）
+                Button {
+                    toggleLBSNearbyMode()
+                } label: {
+                    HStack(spacing: 4) {
+                        if lbsManager.isSearching {
+                            ProgressView().scaleEffect(0.65)
+                        } else {
+                            Image(systemName: "mappin.and.ellipse")
                                 .font(.caption2)
-                                .foregroundStyle(isSel ? .white : theme.cinnabar)
-                            Text(cat.shortTitle)
+                                .foregroundStyle(isLBSMode ? .white : theme.cinnabar)
                         }
-                        .font(.system(size: 13, weight: .bold, design: theme.isBento ? .rounded : .serif))
-                        .padding(.horizontal, 14).padding(.vertical, 8)
-                        .background(isSel ? theme.primaryText : theme.surfaceColor)
-                        .foregroundStyle(isSel ? theme.surfaceColor : theme.primaryText)
-                        .clipShape(Capsule())
-                        .overlay(Capsule().stroke(isSel ? Color.clear : theme.hairlineBorder, lineWidth: 1))
-                        .shadow(color: .black.opacity(0.03), radius: 4, y: 2)
+                        Text(isLBSMode ? "周边3km·开" : "周边3km")
                     }
+                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .padding(.horizontal, 14).padding(.vertical, 8)
+                    .background(isLBSMode ? theme.cinnabar : theme.surfaceColor)
+                    .foregroundStyle(isLBSMode ? .white : theme.primaryText)
+                    .clipShape(Capsule())
+                    .overlay(Capsule().stroke(isLBSMode ? Color.clear : theme.hairlineBorder, lineWidth: 1))
+                    .shadow(color: .black.opacity(0.03), radius: 4, y: 2)
                 }
 
-                // 周边 3km 真店胶囊
-                if selectedCategory == .eat || selectedCategory == .play {
-                    Button {
-                        toggleLBSNearbyMode()
-                    } label: {
-                        HStack(spacing: 4) {
-                            if lbsManager.isSearching {
-                                ProgressView().scaleEffect(0.65)
-                            } else {
-                                Image(systemName: "mappin.and.ellipse")
-                                    .foregroundStyle(isLBSMode ? .white : theme.cinnabar)
-                            }
-                            Text(isLBSMode ? "周边3km·已开" : "周边3km")
-                        }
-                        .font(.system(size: 13, weight: .bold, design: theme.isBento ? .rounded : .serif))
-                        .padding(.horizontal, 14).padding(.vertical, 8)
-                        .background(isLBSMode ? theme.cinnabar : theme.surfaceColor)
-                        .foregroundStyle(isLBSMode ? .white : theme.primaryText)
-                        .clipShape(Capsule())
-                        .overlay(Capsule().stroke(isLBSMode ? Color.clear : theme.hairlineBorder, lineWidth: 1))
-                        .shadow(color: .black.opacity(0.03), radius: 4, y: 2)
-                    }
+                // 3. 萌宠 / 游历 / 修身 / 行乐
+                ForEach(orderedCats.dropFirst()) { cat in
+                    categoryPillButton(cat)
                 }
             }
             .padding(.horizontal, 20)
+        }
+    }
+
+    private func categoryPillButton(_ cat: BoxCategory) -> some View {
+        let isSel = selectedCategory == cat && !isLBSMode
+        return Button {
+            withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
+                selectedCategory = cat
+                isLBSMode = false
+                cachedLBSItems = []
+                refreshTray()
+            }
+            Haptics.selection()
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: cat.icon)
+                    .font(.caption2)
+                    .foregroundStyle(isSel ? .white : theme.cinnabar)
+                Text(cat.shortTitle)
+            }
+            .font(.system(size: 13, weight: .bold, design: .rounded))
+            .padding(.horizontal, 14).padding(.vertical, 8)
+            .background(isSel ? theme.primaryText : theme.surfaceColor)
+            .foregroundStyle(isSel ? theme.surfaceColor : theme.primaryText)
+            .clipShape(Capsule())
+            .overlay(Capsule().stroke(isSel ? Color.clear : theme.hairlineBorder, lineWidth: 1))
+            .shadow(color: .black.opacity(0.03), radius: 4, y: 2)
         }
     }
 
@@ -318,7 +326,7 @@ struct HomeBoxView: View {
                         }
                     }
                     .tabViewStyle(.page(indexDisplayMode: .never))
-                    .frame(height: 296)
+                    .frame(height: 306)
                     .onChange(of: selectedBoxIndex) { _ in
                         Haptics.selection()
                         tearProgress = 0

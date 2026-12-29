@@ -15,6 +15,7 @@ struct SocialSyncHubView: View {
     @State private var showBlameReportSheet = false
     @State private var showGiftSheet = false
     @State private var showPenaltySheet = false
+    @State private var pawPop = false
     @State private var toastMsg = ""
 
     private var theme: AppThemeMode { store.themeMode }
@@ -141,34 +142,44 @@ struct SocialSyncHubView: View {
 
                         // 2. Bento 双拼撞色核心方块卡（左：活力橘 晒宠突袭/暗算卡，右：炭黑 双人7关连坐）
                         HStack(spacing: 12) {
-                            // 左卡：柿子活力橘
+                            // 左卡：柿子活力橘 + 2.5D 弹跳橘猫肉垫爪
                             Button {
-                                Haptics.light()
-                                showSocialCardSheet = true
+                                SoundEngine.shared.playPawHighFive()
+                                withAnimation(.spring(response: 0.2, dampingFraction: 0.45)) { pawPop = true }
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+                                    withAnimation(.spring()) { pawPop = false }
+                                    showSocialCardSheet = true
+                                }
                             } label: {
-                                VStack(alignment: .leading, spacing: 8) {
-                                    Text("晒宠突袭 /\n暗算卡")
-                                        .font(.system(size: 18, weight: .black, design: .rounded))
-                                        .foregroundStyle(.white)
-                                        .multilineTextAlignment(.leading)
+                                ZStack(alignment: .bottomTrailing) {
+                                    // 2.5D 橘猫肉垫爪贴纸从右下角探出
+                                    Image("art_cat_paw_25d")
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(width: 108, height: 108)
+                                        .offset(x: pawPop ? 6 : 14, y: pawPop ? 4 : 14)
+                                        .scaleEffect(pawPop ? 1.12 : 1.0)
+                                        .parallax25D(depth: 6, maxDegrees: 5)
 
-                                    Spacer()
+                                    VStack(alignment: .leading, spacing: 8) {
+                                        Text("晒宠突袭 /\n暗算卡")
+                                            .font(.system(size: 18, weight: .black, design: .rounded))
+                                            .foregroundStyle(.white)
+                                            .multilineTextAlignment(.leading)
 
-                                    HStack {
+                                        Spacer()
+
                                         Text("护驾金牌 ×\(store.shieldCardsCount)")
                                             .font(.system(size: 10, weight: .bold))
-                                            .padding(.horizontal, 8).padding(.vertical, 4)
-                                            .background(Color.white.opacity(0.22))
+                                            .padding(.horizontal, 9).padding(.vertical, 4)
+                                            .background(Color.white.opacity(0.24))
                                             .foregroundStyle(.white)
                                             .clipShape(Capsule())
-                                        Spacer()
-                                        Image(systemName: "pawprint.fill")
-                                            .font(.title2)
-                                            .foregroundStyle(.white.opacity(0.92))
                                     }
+                                    .padding(16)
+                                    .frame(maxWidth: .infinity, minHeight: 168, alignment: .leading)
                                 }
-                                .padding(16)
-                                .frame(maxWidth: .infinity, minHeight: 162, alignment: .leading)
+                                .frame(maxWidth: .infinity, minHeight: 168)
                                 .background(
                                     LinearGradient(
                                         colors: [Color(red: 1.0, green: 0.38, blue: 0.22), Color(red: 0.94, green: 0.28, blue: 0.16)],
@@ -294,26 +305,13 @@ struct SocialSyncHubView: View {
                                         .foregroundStyle(theme.secondaryText)
                                 }
 
-                                HStack(spacing: 12) {
-                                    Group {
-                                        if let realImg = store.myPetPhotoImage {
-                                            Image(uiImage: realImg).resizable().scaledToFill()
-                                        } else {
-                                            Image("art_mibao").resizable().scaledToFit().padding(6)
-                                        }
-                                    }
-                                    .frame(maxWidth: .infinity).frame(height: 118)
-                                    .background(Color(red: 0.96, green: 0.95, blue: 0.93))
-                                    .clipShape(RoundedRectangle(cornerRadius: 16))
-
-                                    Image("art_wangcai")
-                                        .resizable()
-                                        .scaledToFit()
-                                        .padding(6)
-                                        .frame(maxWidth: .infinity).frame(height: 118)
-                                        .background(Color(red: 0.96, green: 0.95, blue: 0.93))
-                                        .clipShape(RoundedRectangle(cornerRadius: 16))
-                                }
+                                Image("art_alliance_cats")
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(maxWidth: .infinity)
+                                    .frame(height: 146)
+                                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                    .parallax25D(depth: 4, maxDegrees: 3)
 
                                 HStack {
                                     Text("肉垫誓约 · 宇宙同频")

@@ -33,7 +33,7 @@ enum VoicePersona {
 
     static func forCharacter(_ char: CompanionCharacter) -> VoicePersona {
         switch char {
-        case .mibao, .xiaoju, .fortuna: return .energeticCat
+        case .mibao, .orangeCat, .xiaoju, .fortuna: return .energeticCat
         case .caishen: return .luckyChibi
         case .wangcai, .axing, .tianguan, .yuelao: return .chillBuddy
         }

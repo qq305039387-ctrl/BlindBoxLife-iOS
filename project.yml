@@ -9,8 +9,8 @@ settings:
   base:
     SWIFT_VERSION: "5.9"
     TARGETED_DEVICE_FAMILY: "1"
-    MARKETING_VERSION: "13.1.0"
-    CURRENT_PROJECT_VERSION: "20"
+    MARKETING_VERSION: "14.0.0"
+    CURRENT_PROJECT_VERSION: "21"
 
 targets:
   BlindBoxLife:
@@ -22,8 +22,8 @@ targets:
       path: Sources/Info.plist
       properties:
         CFBundleDisplayName: "盲盒契约"
-        CFBundleShortVersionString: "13.1.0"
-        CFBundleVersion: "20"
+        CFBundleShortVersionString: "14.0.0"
+        CFBundleVersion: "21"
         UILaunchScreen: {}
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false

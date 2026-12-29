@@ -11,95 +11,94 @@ struct ToyBlindBoxView: View {
     let pullsUntilSSR: Int
     let isGoldenBonus: Bool
 
-    private var boxAssetName: String {
-        switch category {
-        case .eat, .doTask, .pet: return "art_box_cinnabar"
-        case .play, .learn: return "art_box_obsidian"
-        }
-    }
+    @State private var isSquished = false
+    @State private var floatUp = false
 
     var body: some View {
-        VStack(spacing: 8) {
-            // 顶部批次与保底标签（完整显示，绝不裁切）
+        VStack(spacing: 6) {
+            // 极简顶部轻标签（绝不裁切，留白高级）
             HStack(spacing: 6) {
-                Text("卷0\(boxNumber) · \(category.shortTitle)")
-                    .font(.system(size: 10.5, weight: .bold))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(Color(red: 0.12, green: 0.12, blue: 0.14))
-                    .foregroundStyle(.white)
+                Text("NO.0\(boxNumber) · \(category.shortTitle)")
+                    .font(.system(size: 10.5, weight: .bold, design: .rounded))
+                    .padding(.horizontal, 10).padding(.vertical, 4)
+                    .background(Color(red: 0.95, green: 0.95, blue: 0.94))
+                    .foregroundStyle(Color(red: 0.24, green: 0.24, blue: 0.27))
                     .clipShape(Capsule())
 
-                Text(pullsUntilSSR == 1 ? "本次必出SSR" : "\(pullsUntilSSR)抽保底SSR")
-                    .font(.system(size: 10, weight: .bold, design: .monospaced))
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 4)
-                    .background(Color(red: 1.0, green: 0.353, blue: 0.212))
-                    .foregroundStyle(.white)
+                Text(pullsUntilSSR == 1 ? "本次必出特赏" : "\(pullsUntilSSR)抽保底特赏")
+                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                    .padding(.horizontal, 9).padding(.vertical, 4)
+                    .background(Color(red: 1.0, green: 0.353, blue: 0.212).opacity(0.12))
+                    .foregroundStyle(Color(red: 1.0, green: 0.353, blue: 0.212))
                     .clipShape(Capsule())
-
-                if isGoldenBonus {
-                    Text("吉时2X")
-                        .font(.system(size: 10, weight: .black))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Color(red: 0.96, green: 0.62, blue: 0.04))
-                        .foregroundStyle(.white)
-                        .clipShape(Capsule())
-                }
             }
-            .padding(.top, 4)
+            .padding(.top, 6)
 
-            // 高清实拍质感盲盒 PNG 主体 + 影棚柔光投影
+            // 2.5D 狸花猫开盒盲盒主视觉（陀螺仪裸眼视差 + 呼吸漂浮 + 滑动蓄力 + Q弹捏捏）
             ZStack {
+                // 底层柔软影棚投影（随浮动与挤压同步缩放）
                 Ellipse()
-                    .fill(Color.black.opacity(0.14))
-                    .frame(width: 156, height: 22)
+                    .fill(Color.black.opacity(0.10))
+                    .frame(width: isSquished ? 176 : 158, height: 22)
                     .blur(radius: 10)
-                    .offset(y: 88)
+                    .offset(y: 96)
+                    .parallax25D(depth: -5, maxDegrees: 0)
 
-                Image(boxAssetName)
+                // 中层：2.5D 写实狸花猫招手盲盒主体
+                Image("art_box_miao_25d")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 204, height: 204)
-                    .shadow(color: .black.opacity(0.18), radius: 12, y: 8)
-                    .scaleEffect(isLidOpen ? 1.10 : 1.0)
+                    .frame(width: 236, height: 236)
+                    .shadow(color: .black.opacity(0.12), radius: 14, y: 10)
+                    .scaleEffect(
+                        x: (isSquished ? 1.07 : 1.0) + tearProgress * 0.06,
+                        y: (isSquished ? 0.93 : 1.0) + tearProgress * 0.06,
+                        anchor: .bottom
+                    )
+                    .scaleEffect(isLidOpen ? 1.14 : 1.0)
                     .opacity(isLidOpen ? 0.0 : 1.0)
-
-                if tearProgress > 0.02 && !isLidOpen {
-                    Rectangle()
-                        .fill(Color(red: 1.0, green: 0.353, blue: 0.212).opacity(0.85))
-                        .frame(width: 124 * tearProgress, height: 5)
-                        .clipShape(Capsule())
-                        .offset(y: -62)
-                }
+                    .offset(y: floatUp ? -5 : 2)
+                    .rotationEffect(.degrees(shakeAngle + Double(tearProgress) * (tearProgress > 0.05 ? 4.5 * sin(Double(tearProgress) * 28.0) : 0)))
+                    .parallax25D(depth: 11, maxDegrees: 9)
+                    .onTapGesture {
+                        triggerJellyBounce()
+                    }
             }
-            .frame(height: 210)
+            .frame(height: 236)
 
-            // 底部手感/透视线索胶囊（完整留白）
+            // 底部极简透视/线索提示
             if let clue = clueText {
-                Text("透视：\(clue)")
-                    .font(.system(size: 11, weight: .semibold))
+                Text("🐾 \(clue)")
+                    .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(Color(red: 1.0, green: 0.353, blue: 0.212))
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 5)
-                    .background(Color(red: 1.0, green: 0.353, blue: 0.212).opacity(0.10))
+                    .padding(.horizontal, 14).padding(.vertical, 5)
+                    .background(Color(red: 1.0, green: 0.353, blue: 0.212).opacity(0.09))
                     .clipShape(Capsule())
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, 14)
             } else {
                 Text(weightHint)
-                    .font(.system(size: 11, weight: .semibold))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 5)
-                    .background(Color.black.opacity(0.06))
-                    .foregroundStyle(Color(red: 0.28, green: 0.28, blue: 0.30))
-                    .clipShape(Capsule())
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Color(red: 0.44, green: 0.44, blue: 0.48))
             }
         }
-        .padding(.vertical, 6)
-        .rotationEffect(.degrees(shakeAngle))
-        .rotation3DEffect(.degrees(shakeAngle * 0.6), axis: (x: 0, y: 1, z: 0))
+        .onAppear {
+            withAnimation(.easeInOut(duration: 2.0).repeatForever(autoreverses: true)) {
+                floatUp = true
+            }
+        }
+    }
+
+    private func triggerJellyBounce() {
+        SoundEngine.shared.playCompanionInteract(isCat: true, isDog: false)
+        withAnimation(.spring(response: 0.18, dampingFraction: 0.45)) {
+            isSquished = true
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) {
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.50)) {
+                isSquished = false
+            }
+        }
     }
 }
